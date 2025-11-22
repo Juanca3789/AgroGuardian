@@ -1,20 +1,15 @@
 package com.dev.jcctech.agroguardian.ui
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assistant
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
@@ -24,16 +19,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.dev.jcctech.agroguardian.data.state.NavigationScreen
 import com.dev.jcctech.agroguardian.data.state.SpecialRoutes
@@ -66,14 +57,15 @@ fun Main(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val navController = rememberNavController()
-    var selectedScreen by remember {
-        mutableStateOf<NavigationScreen>(NavigationScreen.Home)
-    }
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val currentScreen = navigationScreens.find { it.name == currentRoute } ?: NavigationScreen.Home
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(selectedScreen.name)
+                    Text(currentScreen.name)
                 },
                 navigationIcon = {
                     IconButton(
@@ -91,33 +83,22 @@ fun Main(
                             contentDescription = "Abrir Menú de opciones"
                         )
                     }
-                }
-            )
-        },
-        floatingActionButton = {
-            if(drawerState.isClosed){
-                FloatingActionButton(
-                    onClick = {
-                        navController.navigate(
-                            route = SpecialRoutes.chatbot
-                        )
-                    },
-                    containerColor = MaterialTheme.colorScheme.primary
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp)
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            navController.navigate(
+                                route = SpecialRoutes.chatbot
+                            )
+                        }
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Assistant,
                             contentDescription = "Asistente Agrónomo"
                         )
-                        Spacer(Modifier.size(4.dp))
-                        Text("Asistente")
                     }
                 }
-            }
+            )
         },
         modifier = Modifier
             .fillMaxSize()
@@ -139,13 +120,12 @@ fun Main(
                                     screen.icon,
                                     contentDescription = "Icono ${screen.name}")
                             },
-                            selected = (selectedScreen === screen),
+                            selected = (currentScreen === screen),
                             onClick = {
-                                selectedScreen = screen
                                 scope.launch {
                                     drawerState.close()
                                 }
-                                navController.navigate(selectedScreen.name)
+                                navController.navigate(screen.name)
                             }
                         )
                     }

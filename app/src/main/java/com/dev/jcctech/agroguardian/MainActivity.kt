@@ -11,7 +11,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.dev.jcctech.agroguardian.data.inyection.LocalDatabase
+import com.dev.jcctech.agroguardian.data.inyection.NetworkProvider
 import com.dev.jcctech.agroguardian.data.remote.provider.RetrofitProvider
+import com.dev.jcctech.agroguardian.data.remote.provider.interceptor.AuthInterceptor
 import com.dev.jcctech.agroguardian.data.repository.forum.AndroidForumRepository
 import com.dev.jcctech.agroguardian.data.repository.weather.AndroidWeatherRepository
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +44,7 @@ class MainActivity : ComponentActivity() {
 
         // Forum Repository
         val forumDao = LocalDatabase.instance.forumDao()
-        val forumApiService = RetrofitProvider.forumApi
+        val forumApiService = RetrofitProvider.forumApi(AuthInterceptor(NetworkProvider.tokenProvider))
         val forumRepository = AndroidForumRepository(api = forumApiService, dao = forumDao)
 
         setContent {
