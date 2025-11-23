@@ -43,6 +43,7 @@ android {
     buildFeatures {
         compose = true
         prefab = true
+        mlModelBinding = true
     }
     externalNativeBuild {
         cmake {
@@ -77,6 +78,7 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(libs.tensorflow.lite)
     implementation(libs.tensorflow.lite.gpu)
+    implementation(libs.tensorflow.lite.support)
     ksp(libs.room.compiler)
     implementation(libs.retrofit)
     implementation(libs.retrofit.serialization)
@@ -89,4 +91,5 @@ dependencies {
     implementation(libs.camerax.view)
     implementation(libs.camerax.camera2)
     implementation(libs.coil.compose)
+    implementation(libs.compose.charts)
 }

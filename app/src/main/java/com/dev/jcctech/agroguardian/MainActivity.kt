@@ -17,10 +17,12 @@ import com.dev.jcctech.agroguardian.data.inyection.LocalDatabase
 import com.dev.jcctech.agroguardian.data.inyection.NetworkProvider
 import com.dev.jcctech.agroguardian.data.remote.provider.RetrofitProvider
 import com.dev.jcctech.agroguardian.data.remote.provider.interceptor.AuthInterceptor
+import com.dev.jcctech.agroguardian.data.repository.agribrain.AndroidAgriBrainRepository
 import com.dev.jcctech.agroguardian.data.repository.forum.AndroidForumRepository
 import com.dev.jcctech.agroguardian.data.repository.weather.AndroidWeatherRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.dev.jcctech.agroguardian.data.repository.cropguardian.AndroidCropGuardianRepository
 
 class MainActivity : ComponentActivity() {
 
@@ -51,11 +53,30 @@ class MainActivity : ComponentActivity() {
         val forumApiService = RetrofitProvider.forumApi(AuthInterceptor(NetworkProvider.tokenProvider))
         val forumRepository = AndroidForumRepository(api = forumApiService, dao = forumDao)
 
+        //AgriBrainRepository
+        val cropDao = LocalDatabase.instance.cropDao()
+        val parcelStateDao = LocalDatabase.instance.parcelStateDao()
+        val rotationPlanDao = LocalDatabase.instance.rotationPlanDao()
+        val soilConditionDao = LocalDatabase.instance.soilConditionDao()
+        val agriBrainRepository = AndroidAgriBrainRepository(
+            cropDao = cropDao,
+            parcelStateDao = parcelStateDao,
+            rotationPlanDao = rotationPlanDao,
+            soilConditionDao = soilConditionDao
+        )
+
+        //CropGuardianRepository
+        val diagnosisRecordDao = LocalDatabase.instance.diagnosisRecordDao()
+        val cropGuardianRepository = AndroidCropGuardianRepository(
+            diagnosisRecordDao = diagnosisRecordDao
+        )
         setContent {
             val context = this
             App(
                 weatherRepository = weatherRepository,
                 forumRepository = forumRepository,
+                agriBrainRepository = agriBrainRepository,
+                cropGuardianRepository = cropGuardianRepository,
                 getCurrentLocation = { getCurrentLocation(context)}
             )
         }

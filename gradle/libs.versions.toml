@@ -23,8 +23,10 @@ kotlin-serialization = "2.2.21"
 kotlin-serialization-json = "1.9.0"
 datastore = "1.2.0"
 tflite = "2.17.0"
+tfsupport = "0.5.0"
 camerax = "1.5.1"
 coil = "2.7.0"
+compose-charts = "0.3.6"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -58,11 +60,13 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 tensorflow-lite = { module = "org.tensorflow:tensorflow-lite", version.ref = "tflite" }
 tensorflow-lite-gpu = { module = "org.tensorflow:tensorflow-lite-gpu", version.ref = "tflite" }
+tensorflow-lite-support = { module = "org.tensorflow:tensorflow-lite-support", version.ref = "tfsupport" }
 camerax-core = { module = "androidx.camera:camera-core", version.ref = "camerax" }
 camerax-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 camerax-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 camerax-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
+compose-charts = { module = "ma.hu:compose-charts", version.ref = "compose-charts" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
