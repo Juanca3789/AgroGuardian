@@ -18,7 +18,9 @@ import com.dev.jcctech.agroguardian.ui.theme.AgroGuardianTheme
 
 enum class AgriBrainScreens {
     PROYECTION,
-    ACTUALITY
+    ACTUALITY,
+    PARCEL_FORM,
+    CROP_FORM
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,6 +88,12 @@ fun AgriBrainScreen() {
 
             }
             composable(AgriBrainScreens.ACTUALITY.name) {
+
+            }
+            composable(AgriBrainScreens.CROP_FORM.name) {
+
+            }
+            composable(AgriBrainScreens.PARCEL_FORM) {
 
             }
         }
