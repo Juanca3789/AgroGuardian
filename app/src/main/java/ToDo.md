@@ -4,12 +4,12 @@
 ## 🌱 General
 
 * [x] Configurar **proyecto Android con Jetpack Compose**.
-* [➖] Integrar librerías base:
+* [x] Integrar librerías base:
 * [x] `compose.material3`, `navigation`, `lifecycle`.
 * [x] `materialKolor` (tematización dinámica).
 * [x] `Room` (persistencia local).
 * [x] `Retrofit + OkHttp` (sincronización remota).
-* [ ] Librerías IA: `TensorFlow Lite`, `llama.cpp`/GGUF.
+* [x] Librerías IA: `TensorFlow Lite`, `llama.cpp`/GGUF.
 * [x] Implementar **AppTheme** con paleta de colores confirmada, fuentes e iconos de material3.
 * [x] Establecer **Navigation Drawer lateral** como esquema principal.
 * [x] Añadir **FAB global 💬** para abrir Chatbot desde cualquier pantalla.
@@ -29,8 +29,8 @@
 
 ## 📷 Diagnóstico Visual (CropGuardian)
 
-* [ ] Integrar cámara (CameraX).
-* [ ] Permitir captura de hoja/planta.
+* [x] Integrar cámara (CameraX).
+* [x] Permitir captura de hoja/planta.
 * [ ] Procesar imagen con modelo local (TensorFlow Lite / GGUF).
 * [ ] UI: vista previa + resultado + recomendación.
 * [ ] Guardar diagnóstico en base local (Room).

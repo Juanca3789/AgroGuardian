@@ -30,6 +30,8 @@ import com.dev.jcctech.agroguardian.data.state.NavigationScreen
 import com.dev.jcctech.agroguardian.data.state.SpecialRoutes
 import com.dev.jcctech.agroguardian.ui.screen.HomeScreen
 import com.dev.jcctech.agroguardian.ui.screen.WeatherAndWaterScreen
+import com.dev.jcctech.agroguardian.ui.screen.agribrain.AgriBrainScreen
+import com.dev.jcctech.agroguardian.ui.screen.cropguardian.CropGuardianScreen
 import com.dev.jcctech.agroguardian.ui.screen.forum.ForumNavigation
 import com.dev.jcctech.agroguardian.ui.theme.AgroGuardianTheme
 import kotlinx.coroutines.launch
@@ -147,10 +149,10 @@ fun Main(
                                 ForumNavigation()
                             }
                             NavigationScreen.CropGuardian -> {
-
+                                CropGuardianScreen()
                             }
                             NavigationScreen.CropsPlanning -> {
-
+                                AgriBrainScreen()
                             }
                             NavigationScreen.DataAndAnalytics -> {
 

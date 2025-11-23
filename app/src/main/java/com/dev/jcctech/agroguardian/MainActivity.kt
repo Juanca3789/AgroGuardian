@@ -4,12 +4,15 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.Bundle
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import com.dev.jcctech.agroguardian.data.inyection.LocalDatabase
 import com.dev.jcctech.agroguardian.data.inyection.NetworkProvider
 import com.dev.jcctech.agroguardian.data.remote.provider.RetrofitProvider
@@ -36,6 +39,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestLocationPermissions()
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         // Weather Repository
         val weatherDao = LocalDatabase.instance.weatherDao()
@@ -54,6 +58,12 @@ class MainActivity : ComponentActivity() {
                 forumRepository = forumRepository,
                 getCurrentLocation = { getCurrentLocation(context)}
             )
+        }
+
+        window.insetsController?.let { controller ->
+            controller.hide(WindowInsets.Type.systemBars())
+            controller.systemBarsBehavior =
+                WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
     }
 

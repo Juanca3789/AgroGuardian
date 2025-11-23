@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.dev.jcctech.agroguardian"
-        minSdk = 31
+        minSdk = 33
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -76,7 +76,6 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     implementation(libs.tensorflow.lite)
-    implementation(libs.tensorflow.lite.support)
     implementation(libs.tensorflow.lite.gpu)
     ksp(libs.room.compiler)
     implementation(libs.retrofit)
@@ -85,4 +84,9 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.datastore.preferences)
+    implementation(libs.camerax.core)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
+    implementation(libs.camerax.camera2)
+    implementation(libs.coil.compose)
 }
