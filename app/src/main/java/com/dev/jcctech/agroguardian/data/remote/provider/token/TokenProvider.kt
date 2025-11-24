@@ -10,5 +10,4 @@ interface TokenProvider {
     // Credenciales para autenticación biométrica
     suspend fun saveCredentials(username: String, password: String)
     suspend fun getCredentials(): Pair<String?, String?>
-    suspend fun clearCredentials()
 }

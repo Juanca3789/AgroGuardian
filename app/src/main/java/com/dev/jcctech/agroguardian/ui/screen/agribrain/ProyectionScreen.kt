@@ -50,6 +50,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.ui.text.font.FontWeight
 import java.time.Instant
 import java.time.ZoneId
 
@@ -180,7 +181,7 @@ fun GeneralProjectionView(
                     p.recommendedSequence.forEachIndexed { index, c ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
-                            Text("${index + 1}. $c")
+                            CropItem(index, c)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -338,5 +339,44 @@ fun ExpansionTile(
             )
         }
         HorizontalDivider()
+    }
+}
+
+@Composable
+fun CropItem(index: Int, crop: CropEntity) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "${index + 1}. ${crop.name}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Tipo: ${crop.type}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = "Inicio: ${formatDate(crop.startDate)}",
+                style = MaterialTheme.typography.bodySmall
+            )
+            crop.endDate?.let {
+                Text(
+                    text = "Fin: ${formatDate(it)}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
     }
 }

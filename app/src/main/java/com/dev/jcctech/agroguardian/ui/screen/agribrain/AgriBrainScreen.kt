@@ -59,20 +59,6 @@ fun AgriBrainScreen() {
                     icon = { Icon(Icons.Default.Edit, contentDescription = null) }
                 )
             }
-            NavigationBar {
-                NavigationBarItem(
-                    selected = navController.currentDestination?.route == AgriBrainScreens.PROYECTION.name,
-                    onClick = { navController.navigate(AgriBrainScreens.PROYECTION.name) },
-                    label = { Text("Proyección") },
-                    icon = { Icon(Icons.Default.Spa, contentDescription = null) }
-                )
-                NavigationBarItem(
-                    selected = navController.currentDestination?.route == AgriBrainScreens.ACTUALITY.name,
-                    onClick = { navController.navigate(AgriBrainScreens.ACTUALITY.name) },
-                    label = { Text("Parcela") },
-                    icon = { Icon(Icons.Default.Edit, contentDescription = null) }
-                )
-            }
         },
         floatingActionButton = {
             Column(
@@ -124,7 +110,11 @@ fun AgriBrainScreen() {
                     soil = uiState.soil,
                     plans = uiState.plans,
                     onGeneratePlan = {
-                        viewModel.generatePlan()
+                        viewModel.generatePlan(
+                            soil = uiState.soil,
+                            parcel = uiState.parcelStates.lastOrNull(),
+                            weather = uiState.weather
+                        )
                     }
                 )
             }
@@ -139,39 +129,17 @@ fun AgriBrainScreen() {
             composable(AgriBrainScreens.CROP_FORM.name) {
                 ProjectionForm(
                     state = projectionFormState,
-                    onNameChange = {
-                        viewModel.onProjectionName(it)
-                    },
-                    onTypeChange = {
-                        viewModel.onProjectionType(it)
-                    },
-                    onStartDateChange = {
-                        viewModel.onProjectionStartDate(it)
-                    },
-                    onEndDateChange = {
-                        viewModel.onProjectionEndDate(it)
-                    },
-                    onSoilEnabledChange = {
-                        viewModel.onProjectionSoilEnabled(it)
-                    },
-                    onSoilDateChange = {
-                        viewModel.onProjectionSoilDate(it)
-                    },
-                    onSoilTypeChange = {
-                        viewModel.onProjectionSoilType(it)
-                    },
-                    onSoilPhChange = {
-                        viewModel.onProjectionSoilPh(it)
-                    },
-                    onSoilOrganicMatterChange = {
-                        viewModel.onProjectionSoilOrganicMatter(it)
-                    },
-                    onSoilDrainageChange = {
-                        viewModel.onProjectionSoilDrainage(it)
-                    },
-                    onSave = {
-                        viewModel.saveProjection(navController)
-                    }
+                    onNameChange = viewModel::onProjectionName,
+                    onTypeChange = viewModel::onProjectionType,
+                    onStartDateChange = viewModel::onProjectionStartDate,
+                    onEndDateChange = viewModel::onProjectionEndDate,
+                    onSoilEnabledChange = viewModel::onProjectionSoilEnabled,
+                    onSoilDateChange = viewModel::onProjectionSoilDate,
+                    onSoilTypeChange = viewModel::onProjectionSoilType,
+                    onSoilPhChange = viewModel::onProjectionSoilPh,
+                    onSoilOrganicMatterChange = viewModel::onProjectionSoilOrganicMatter,
+                    onSoilDrainageChange = viewModel::onProjectionSoilDrainage,
+                    onSave = { viewModel.saveProjection(navController) }
                 )
             }
             composable(AgriBrainScreens.PARCEL_FORM.name) {

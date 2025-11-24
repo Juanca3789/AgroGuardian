@@ -27,7 +27,8 @@ data class AgriBrainUiState(
     val crops: List<CropEntity> = emptyList(),
     val soil: SoilConditionEntity? = null,
     val plans: List<EnrichedRotationPlan> = emptyList(),
-    val parcelStates: List<ParcelStateEntity> = emptyList()
+    val parcelStates: List<ParcelStateEntity> = emptyList(),
+    val weather: List<WeatherEntity> = emptyList()
 )
 
 data class EnrichedRotationPlan(
@@ -115,6 +116,12 @@ class AgriBrainViewModel(
         viewModelScope.launch {
             enrichedPlans.collect { enriched ->
                 _uiState.update { it.copy(plans = enriched) }
+            }
+        }
+
+        viewModelScope.launch {
+            repository.getWeather().collect { states ->
+                _uiState.update { it.copy(weather = states) }
             }
         }
     }

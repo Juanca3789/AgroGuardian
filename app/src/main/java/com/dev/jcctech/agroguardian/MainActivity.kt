@@ -25,7 +25,6 @@ import com.dev.jcctech.agroguardian.data.repository.weather.AndroidWeatherReposi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.dev.jcctech.agroguardian.data.repository.cropguardian.AndroidCropGuardianRepository
-import com.dev.jcctech.agroguardian.ui.viewmodel.factory.ChatFactory
 
 class MainActivity : FragmentActivity() {
 
@@ -65,7 +64,8 @@ class MainActivity : FragmentActivity() {
             cropDao = cropDao,
             parcelStateDao = parcelStateDao,
             rotationPlanDao = rotationPlanDao,
-            soilConditionDao = soilConditionDao
+            soilConditionDao = soilConditionDao,
+            weatherDao = weatherDao
         )
 
         //CropGuardianRepository

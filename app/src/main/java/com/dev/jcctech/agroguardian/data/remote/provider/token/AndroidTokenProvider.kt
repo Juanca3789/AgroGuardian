@@ -40,8 +40,9 @@ class AndroidTokenProvider(
     }
 
     override suspend fun clearTokens() {
-        dataStore.edit { preferences ->
-            preferences.clear()
+        dataStore.edit { prefs ->
+            prefs.remove(ACCESS_TOKEN)
+            prefs.remove(REFRESH_TOKEN)
         }
     }
 
@@ -55,12 +56,5 @@ class AndroidTokenProvider(
     override suspend fun getCredentials(): Pair<String?, String?> {
         val prefs = dataStore.data.first()
         return prefs[SAVED_USERNAME] to prefs[SAVED_PASSWORD]
-    }
-
-    override suspend fun clearCredentials() {
-        dataStore.edit { prefs ->
-            prefs.remove(SAVED_USERNAME)
-            prefs.remove(SAVED_PASSWORD)
-        }
     }
 }

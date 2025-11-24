@@ -50,7 +50,6 @@ class AndroidForumRepository(
             syncStatus = "PENDING"
         )
         dao.insertAnswer(newAnswer)
-        // La sincronización se inicia inmediatamente después de crear la respuesta
         syncForum()
     }
 

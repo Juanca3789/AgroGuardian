@@ -45,8 +45,13 @@ object RetrofitProvider {
     }
 
     fun forumApi(authInterceptor: Interceptor): ForumApiService {
+        val logging = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+
         val authClient = OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
+            .addInterceptor(logging)
             .build()
 
         return Retrofit.Builder()

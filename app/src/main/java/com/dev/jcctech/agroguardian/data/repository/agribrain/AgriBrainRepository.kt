@@ -4,6 +4,7 @@ import com.dev.jcctech.agroguardian.data.db.entity.CropEntity
 import com.dev.jcctech.agroguardian.data.db.entity.ParcelStateEntity
 import com.dev.jcctech.agroguardian.data.db.entity.RotationPlanEntity
 import com.dev.jcctech.agroguardian.data.db.entity.SoilConditionEntity
+import com.dev.jcctech.agroguardian.data.db.entity.WeatherEntity
 import kotlinx.coroutines.flow.Flow
 
 interface AgriBrainRepository {
@@ -18,4 +19,6 @@ interface AgriBrainRepository {
 
     fun getSoilConditions(): Flow<List<SoilConditionEntity>>
     suspend fun insertSoilCondition(condition: SoilConditionEntity)
+
+    fun getWeather(): Flow<List<WeatherEntity>>
 }

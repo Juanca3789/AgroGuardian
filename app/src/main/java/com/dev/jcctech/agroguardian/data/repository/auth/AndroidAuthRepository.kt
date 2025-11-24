@@ -61,7 +61,6 @@ class AndroidAuthRepository(
 
     override suspend fun logout() {
         tokenProvider.clearTokens()
-        tokenProvider.clearCredentials()
     }
 
     override suspend fun isLoggedIn(): Boolean {
