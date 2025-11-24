@@ -31,34 +31,14 @@ sealed interface NavigationScreen {
         override val name = "Cultivos y Planificación"
     }
 
-    object PestsAndDiseases : NavigationScreen {
-        override val icon = Icons.Filled.BugReport
-        override val name = "Plagas y Enfermedades"
-    }
-
     object WeatherAndWater : NavigationScreen {
         override val icon = Icons.Filled.Cloud
         override val name = "Clima y Agua"
     }
 
-    object EconomyAndInventory : NavigationScreen {
-        override val icon = Icons.Filled.AttachMoney
-        override val name = "Economía y Recursos"
-    }
-
     object Community : NavigationScreen {
         override val icon = Icons.Filled.People
         override val name = "Comunidad"
-    }
-
-    object DataAndAnalytics : NavigationScreen {
-        override val icon = Icons.AutoMirrored.Filled.ShowChart
-        override val name = "Datos y Comparadores"
-    }
-
-    object EducationAndMaintenance : NavigationScreen {
-        override val icon = Icons.Filled.School
-        override val name = "Educación y Mantenimiento"
     }
 
     object Settings : NavigationScreen {
@@ -68,6 +48,6 @@ sealed interface NavigationScreen {
 
     object GuideAndAbout : NavigationScreen {
         override val icon = Icons.Filled.Info
-        override val name = "Guía y Acerca de"
+        override val name = "Acerca de"
     }
 }

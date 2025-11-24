@@ -18,15 +18,17 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +44,6 @@ import com.dev.jcctech.agroguardian.data.inyection.AppProviders
 import com.dev.jcctech.agroguardian.ui.viewmodel.factory.ForumFactory
 import com.dev.jcctech.agroguardian.ui.viewmodel.QuestionDetailViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuestionDetailScreen(
     onNavigateBack: () -> Unit,
@@ -55,24 +56,40 @@ fun QuestionDetailScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     var newAnswerText by remember { mutableStateOf("") }
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(text = uiState.question?.title ?: "Cargando...") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                    }
-                }
-            )
+    // Mostrar errores cuando ocurran
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { error ->
+            snackbarHostState.showSnackbar(error)
+            viewModel.clearErrorMessage()
         }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Barra de navegación personalizada
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                }
+                Text(
+                    text = uiState.question?.title ?: "Cargando...",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Indicador de sincronización
+            if (uiState.isSyncing && !uiState.isLoading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+
             if (uiState.isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -84,14 +101,45 @@ fun QuestionDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item {
-                        Text(text = uiState.question!!.content, style = MaterialTheme.typography.bodyLarge)
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            )
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(
+                                    text = uiState.question!!.content,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "por ${uiState.question!!.author}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = "por ${uiState.question!!.author}", style = MaterialTheme.typography.bodySmall)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(text = "Respuestas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "Respuestas (${uiState.answers.size})",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
-                    items(uiState.answers, key = { it.id }) {
-                        AnswerItem(answer = it)
+                    if (uiState.answers.isEmpty()) {
+                        item {
+                            Text(
+                                text = "Aún no hay respuestas. ¡Sé el primero en responder!",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = 16.dp)
+                            )
+                        }
+                    } else {
+                        items(uiState.answers, key = { it.id }) {
+                            AnswerItem(answer = it)
+                        }
                     }
                 }
                 // Input field for new answer
@@ -106,21 +154,52 @@ fun QuestionDetailScreen(
                         onValueChange = { newAnswerText = it },
                         modifier = Modifier.weight(1f),
                         placeholder = { Text("Escribe una respuesta...") },
+                        enabled = !uiState.isSyncing
                     )
-                    IconButton(onClick = {
-                        if (newAnswerText.isNotBlank()) {
-                            viewModel.postAnswer(newAnswerText)
-                            newAnswerText = ""
-                        }
-                    }) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Enviar respuesta")
+                    IconButton(
+                        onClick = {
+                            if (newAnswerText.isNotBlank()) {
+                                viewModel.postAnswer(newAnswerText)
+                                newAnswerText = ""
+                            }
+                        },
+                        enabled = newAnswerText.isNotBlank() && !uiState.isSyncing
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "Enviar respuesta"
+                        )
                     }
                 }
             } else {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No se pudo cargar la pregunta.")
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "No se pudo cargar la pregunta",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            text = "Verifica tu conexión e intenta nuevamente",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
+        }
+
+        // Snackbar
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) { data ->
+            Snackbar(
+                snackbarData = data,
+                modifier = Modifier.padding(16.dp)
+            )
         }
     }
 }

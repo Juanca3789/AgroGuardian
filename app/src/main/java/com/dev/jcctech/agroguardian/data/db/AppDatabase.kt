@@ -12,6 +12,7 @@ import com.dev.jcctech.agroguardian.data.db.dao.SoilConditionDao
 import com.dev.jcctech.agroguardian.data.db.dao.WeatherDao
 import com.dev.jcctech.agroguardian.data.db.entity.AnswerEntity
 import com.dev.jcctech.agroguardian.data.db.entity.CropEntity
+import com.dev.jcctech.agroguardian.data.db.entity.DiagnosisRecordEntity
 import com.dev.jcctech.agroguardian.data.db.entity.ParcelStateEntity
 import com.dev.jcctech.agroguardian.data.db.entity.QuestionEntity
 import com.dev.jcctech.agroguardian.data.db.entity.RotationPlanEntity
@@ -27,7 +28,7 @@ import com.dev.jcctech.agroguardian.data.db.entity.WeatherEntity
         ParcelStateEntity::class,
         RotationPlanEntity::class,
         SoilConditionEntity::class,
-        DiagnosisRecordDao::class
+        DiagnosisRecordEntity::class
     ],
     version = 3,
     exportSchema = false

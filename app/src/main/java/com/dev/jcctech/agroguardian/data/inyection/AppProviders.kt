@@ -1,7 +1,9 @@
 package com.dev.jcctech.agroguardian.data.inyection
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.dev.jcctech.agroguardian.data.repository.GroqRepository
 import com.dev.jcctech.agroguardian.data.repository.agribrain.AgriBrainRepository
+import com.dev.jcctech.agroguardian.data.repository.auth.AuthRepository
 import com.dev.jcctech.agroguardian.data.repository.cropguardian.CropGuardianRepository
 import com.dev.jcctech.agroguardian.data.repository.forum.ForumRepository
 import com.dev.jcctech.agroguardian.data.repository.weather.WeatherRepository
@@ -26,5 +28,13 @@ object AppProviders {
 
     val LocalCropGuardianRepository = staticCompositionLocalOf<CropGuardianRepository> {
         error("LocalCropGuardianRepository no ha sido proporcionado")
+    }
+
+    val LocalGroqRepository = staticCompositionLocalOf<GroqRepository> {
+        error("GroqRepository no ha sido proporcionado")
+    }
+
+    val LocalAuthRepository = staticCompositionLocalOf<AuthRepository> {
+        error("LocalAuthRepository no ha sido proporcionado")
     }
 }

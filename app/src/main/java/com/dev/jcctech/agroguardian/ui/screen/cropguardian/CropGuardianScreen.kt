@@ -1,6 +1,7 @@
 package com.dev.jcctech.agroguardian.ui.screen.cropguardian
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -127,6 +128,8 @@ fun CropGuardianScreen() {
                                 uri = it,
                                 result = liveResult
                             )
+                            navController.popBackStack()
+                            Toast.makeText(context, "Guardando imagen...", Toast.LENGTH_SHORT).show()
                         }
                     )
                 }

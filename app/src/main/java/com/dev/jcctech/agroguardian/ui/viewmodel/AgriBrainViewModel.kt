@@ -7,17 +7,19 @@ import com.dev.jcctech.agroguardian.data.db.entity.CropEntity
 import com.dev.jcctech.agroguardian.data.db.entity.ParcelStateEntity
 import com.dev.jcctech.agroguardian.data.db.entity.RotationPlanEntity
 import com.dev.jcctech.agroguardian.data.db.entity.SoilConditionEntity
+import com.dev.jcctech.agroguardian.data.db.entity.WeatherEntity
 import com.dev.jcctech.agroguardian.data.repository.agribrain.AgriBrainRepository
 import com.dev.jcctech.agroguardian.data.state.CrudState
 import com.dev.jcctech.agroguardian.data.state.CrudStatus
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.dev.jcctech.agroguardian.data.state.RotationScorer
+import com.dev.jcctech.agroguardian.data.state.TopsisCriterion
+import com.dev.jcctech.agroguardian.data.state.TopsisInput
+import com.dev.jcctech.agroguardian.data.state.TopsisResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -117,14 +119,41 @@ class AgriBrainViewModel(
         }
     }
 
-    fun generatePlan() {
+    fun generatePlan(
+        soil: SoilConditionEntity?,
+        parcel: ParcelStateEntity?,
+        weather: List<WeatherEntity>
+    ) {
         viewModelScope.launch {
+            val candidates = _uiState.value.crops
+
+            val criteria = listOf(
+                TopsisCriterion("soil", isBenefit = true, weight = 0.30),
+                TopsisCriterion("rotation", isBenefit = true, weight = 0.25),
+                TopsisCriterion("weather", isBenefit = true, weight = 0.20),
+                TopsisCriterion("parcel", isBenefit = true, weight = 0.15),
+                TopsisCriterion("time", isBenefit = true, weight = 0.10)
+            )
+
+            val inputs = buildDecisionMatrix(
+                candidates = candidates,
+                soil = soil,
+                recentCrops = candidates.takeLast(2),
+                weather = weather,
+                parcel = parcel,
+                targetStart = System.currentTimeMillis(),
+                targetEnd = null
+            )
+
+            val ranked = topsis(inputs, criteria)
+
             val newPlan = RotationPlanEntity(
                 generatedAt = System.currentTimeMillis(),
-                consideredCrops = _uiState.value.crops.map { it.id },
-                recommendedSequence = listOf(),
-                rationale = "Generado automáticamente"
+                consideredCrops = candidates.map { it.id },
+                recommendedSequence = ranked.map { it.cropId },
+                rationale = "Generado automáticamente con TOPSIS determinista"
             )
+
             repository.insertRotationPlan(newPlan)
         }
     }
@@ -155,6 +184,71 @@ class AgriBrainViewModel(
     fun onParcelSoilPh(value: Double?) = _parcelForm.update { it.copy(soil = it.soil.copy(ph = value)) }
     fun onParcelSoilOrganicMatter(value: Double?) = _parcelForm.update { it.copy(soil = it.soil.copy(organicMatter = value)) }
     fun onParcelSoilDrainage(value: String) = _parcelForm.update { it.copy(soil = it.soil.copy(drainage = value)) }
+
+    private fun buildDecisionMatrix(
+        candidates: List<CropEntity>,
+        soil: SoilConditionEntity?,
+        recentCrops: List<CropEntity>,
+        weather: List<WeatherEntity>,
+        parcel: ParcelStateEntity?,
+        targetStart: Long,
+        targetEnd: Long?
+    ): List<TopsisInput> {
+        return candidates.map { c ->
+            val scores = doubleArrayOf(
+                RotationScorer.soilScore(c, soil),
+                RotationScorer.rotationScore(c, recentCrops),
+                RotationScorer.weatherScore(c, weather),
+                RotationScorer.parcelScore(parcel),
+                RotationScorer.timeScore(c, targetStart, targetEnd)
+            )
+            TopsisInput(cropId = c.id, scores = scores)
+        }
+    }
+
+    fun topsis(
+        inputs: List<TopsisInput>,
+        criteria: List<TopsisCriterion>
+    ): List<TopsisResult> {
+        val n = inputs.size
+        val m = criteria.size
+        val X = Array(n) { DoubleArray(m) }
+        for (i in 0 until n) for (j in 0 until m) X[i][j] = inputs[i].scores[j]
+
+        val R = Array(n) { DoubleArray(m) }
+        for (j in 0 until m) {
+            var denom = 0.0
+            for (i in 0 until n) denom += X[i][j] * X[i][j]
+            denom = kotlin.math.sqrt(denom)
+            for (i in 0 until n) R[i][j] = if (denom == 0.0) 0.0 else X[i][j] / denom
+        }
+
+        val V = Array(n) { DoubleArray(m) }
+        for (i in 0 until n) for (j in 0 until m) V[i][j] = R[i][j] * criteria[j].weight
+
+        val vPlus = DoubleArray(m)
+        val vMinus = DoubleArray(m)
+        for (j in 0 until m) {
+            val col = DoubleArray(n) { i -> V[i][j] }
+            vPlus[j] = if (criteria[j].isBenefit) col.maxOrNull() ?: 0.0 else col.minOrNull() ?: 0.0
+            vMinus[j] = if (criteria[j].isBenefit) col.minOrNull() ?: 0.0 else col.maxOrNull() ?: 0.0
+        }
+
+        val results = mutableListOf<TopsisResult>()
+        for (i in 0 until n) {
+            var sPlus = 0.0
+            var sMinus = 0.0
+            for (j in 0 until m) {
+                sPlus += (V[i][j] - vPlus[j]).let { it * it }
+                sMinus += (V[i][j] - vMinus[j]).let { it * it }
+            }
+            sPlus = kotlin.math.sqrt(sPlus)
+            sMinus = kotlin.math.sqrt(sMinus)
+            val c = if (sPlus + sMinus == 0.0) 0.0 else sMinus / (sPlus + sMinus)
+            results += TopsisResult(inputs[i].cropId, c)
+        }
+        return results.sortedByDescending { it.closeness }
+    }
 
     fun saveProjection(navController: NavController) {
         viewModelScope.launch {

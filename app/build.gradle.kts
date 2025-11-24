@@ -92,4 +92,5 @@ dependencies {
     implementation(libs.camerax.camera2)
     implementation(libs.coil.compose)
     implementation(libs.compose.charts)
+    implementation(libs.biometric)
 }

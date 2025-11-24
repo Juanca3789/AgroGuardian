@@ -14,7 +14,7 @@ import java.nio.ByteBuffer
 import org.json.JSONArray
 import java.nio.ByteOrder
 import androidx.core.graphics.scale
-import com.dev.jcctech.agroguardian.data.db.entity.DiagnosisRecord
+import com.dev.jcctech.agroguardian.data.db.entity.DiagnosisRecordEntity
 import com.dev.jcctech.agroguardian.data.repository.cropguardian.CropGuardianRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,7 +40,7 @@ class CropGuardianViewModel(
     private val _liveResult = MutableStateFlow("Analizando...")
     val liveResult: StateFlow<String> = _liveResult
 
-    val history: StateFlow<List<DiagnosisRecord>> =
+    val history: StateFlow<List<DiagnosisRecordEntity>> =
         repository.getDiagnosisHistory()
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
@@ -110,7 +110,7 @@ class CropGuardianViewModel(
     }
 
     fun saveDiagnosis(uri: Uri, result: String) {
-        val record = DiagnosisRecord(
+        val record = DiagnosisRecordEntity(
             imageUri = uri.toString(),
             diagnosis = result,
             timestamp = System.currentTimeMillis()

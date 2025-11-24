@@ -28,11 +28,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.dev.jcctech.agroguardian.data.state.NavigationScreen
 import com.dev.jcctech.agroguardian.data.state.SpecialRoutes
+import com.dev.jcctech.agroguardian.ui.screen.AboutScreen
+import com.dev.jcctech.agroguardian.ui.screen.ChatScreen
 import com.dev.jcctech.agroguardian.ui.screen.HomeScreen
 import com.dev.jcctech.agroguardian.ui.screen.WeatherAndWaterScreen
 import com.dev.jcctech.agroguardian.ui.screen.agribrain.AgriBrainScreen
 import com.dev.jcctech.agroguardian.ui.screen.cropguardian.CropGuardianScreen
 import com.dev.jcctech.agroguardian.ui.screen.forum.ForumNavigation
+import com.dev.jcctech.agroguardian.ui.screen.settings.SettingsScreen
 import com.dev.jcctech.agroguardian.ui.theme.AgroGuardianTheme
 import kotlinx.coroutines.launch
 
@@ -40,12 +43,8 @@ val navigationScreens: List<NavigationScreen> = listOf(
     NavigationScreen.Home,
     NavigationScreen.CropGuardian,
     NavigationScreen.CropsPlanning,
-    NavigationScreen.PestsAndDiseases,
     NavigationScreen.WeatherAndWater,
-    NavigationScreen.EconomyAndInventory,
     NavigationScreen.Community,
-    NavigationScreen.DataAndAnalytics,
-    NavigationScreen.EducationAndMaintenance,
     NavigationScreen.Settings,
     NavigationScreen.GuideAndAbout
 )
@@ -154,26 +153,14 @@ fun Main(
                             NavigationScreen.CropsPlanning -> {
                                 AgriBrainScreen()
                             }
-                            NavigationScreen.DataAndAnalytics -> {
-
-                            }
-                            NavigationScreen.EconomyAndInventory -> {
-
-                            }
-                            NavigationScreen.EducationAndMaintenance -> {
-
-                            }
                             NavigationScreen.GuideAndAbout -> {
-
+                                AboutScreen()
                             }
                             NavigationScreen.Home -> {
                                 HomeScreen()
                             }
-                            NavigationScreen.PestsAndDiseases -> {
-
-                            }
                             NavigationScreen.Settings -> {
-
+                                SettingsScreen()
                             }
                             NavigationScreen.WeatherAndWater -> {
                                 WeatherAndWaterScreen()
@@ -184,7 +171,7 @@ fun Main(
                 composable(
                     route = SpecialRoutes.chatbot
                 ) {
-
+                    ChatScreen()
                 }
             }
         }
