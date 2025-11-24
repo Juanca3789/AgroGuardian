@@ -8,6 +8,6 @@ data class RotationPlanEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val generatedAt: Long,          // Fecha de cálculo
     val consideredCrops: List<Int>, // IDs de los cultivos anteriores usados en el cálculo
-    val recommendedSequence: List<String>, // Secuencia de cultivos sugeridos
+    val recommendedSequence: List<Int>,
     val rationale: String           // Explicación del resultado
 )

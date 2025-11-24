@@ -48,9 +48,9 @@
 
 ## 🌦️ Asistente Climático
 
-* [ ] Conectar con APIs (OpenWeatherMap + NASA POWER vía Retrofit).
-* [ ] Almacenar datos para consulta offline (Room).
-* [ ] UI: timeline 7 días + alertas.
+* [x] Conectar con APIs (OpenWeatherMap + NASA POWER vía Retrofit).
+* [x] Almacenar datos para consulta offline (Room).
+* [x] UI: timeline 7 días + alertas.
 * [ ] Enviar alerta al Chatbot para recomendaciones.
 
 ---

@@ -1,6 +1,7 @@
 package com.dev.jcctech.agroguardian.ui.screen.forum
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -42,13 +43,14 @@ fun ForumNavigation() {
 
         composable(route = FORUM_ASK_ROUTE) {
             val repository = AppProviders.LocalForumRepository.current
-            val factory = ForumFactory(repository)
+            val factory = remember(repository) { ForumFactory(repository) }
             val forumViewModel: ForumViewModel = viewModel(factory = factory)
 
             AskQuestionScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onAskQuestion = { title, content ->
                     forumViewModel.createQuestion(title, content)
+                    // Navegar de vuelta después de crear la pregunta
                     navController.popBackStack()
                 }
             )

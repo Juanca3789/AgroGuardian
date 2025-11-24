@@ -1,5 +1,7 @@
 package com.dev.jcctech.agroguardian.ui.screen.cropguardian
 
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -14,31 +16,49 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.dev.jcctech.agroguardian.ui.theme.AgroGuardianTheme
+import com.dev.jcctech.agroguardian.ui.viewmodel.CropGuardianViewModel
+import com.dev.jcctech.agroguardian.ui.viewmodel.factory.CropGuardianFactory
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.dev.jcctech.agroguardian.data.inyection.AppProviders
 
 enum class CropGuardianScreens {
     ENTRY,
     CAMERA,
     IMPORT,
-    TOKED
+    TOKED,
+    HISTORY
 }
 
 @Composable
 fun CropGuardianScreen() {
+    val cropGuardianRepository = AppProviders.LocalCropGuardianRepository.current
     val navController = rememberNavController()
     val backStackEntry = navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry.value?.destination?.route
     val showBottomBar = currentRoute != CropGuardianScreens.CAMERA.name
-
+    val context = LocalContext.current
+    val viewModel: CropGuardianViewModel = viewModel(
+        factory = CropGuardianFactory(context, cropGuardianRepository)
+    )
+    val liveResult by viewModel.liveResult.collectAsState()
+    var tokedUri by remember { mutableStateOf<Uri?>(null) }
+    val records by viewModel.history.collectAsState()
     Scaffold(
         bottomBar = {
             AnimatedVisibility(
@@ -75,17 +95,51 @@ fun CropGuardianScreen() {
             }
             composable(CropGuardianScreens.CAMERA.name) {
                 CameraScreen(
-                    onFrameAnalyzed = {},
-                    onCaptureClick = {}
+                    liveResult = liveResult,
+                    onFrameAnalyzed = {
+                        viewModel.analyzeFrame(it)
+                    },
+                    onCaptureClick = {
+                        viewModel.analyzeImageUri(it)
+                        tokedUri = it
+                        navController.navigate(CropGuardianScreens.TOKED.name)
+                    }
                 )
             }
             composable(CropGuardianScreens.IMPORT.name) {
                 ImportImageScreen(
-                    onSelectedImage = {}
+                    onSelectedImage = {
+                        viewModel.analyzeImageUri(it)
+                        tokedUri = it
+                        navController.navigate(CropGuardianScreens.TOKED.name)
+                    }
                 )
             }
             composable(CropGuardianScreens.TOKED.name) {
-
+                tokedUri?.let {
+                    TokedScreen(
+                        imageUri = it,
+                        resultText = liveResult,
+                        onDiscard = {
+                            navController.popBackStack()
+                        },
+                        onSave = {
+                            viewModel.saveDiagnosis(
+                                uri = it,
+                                result = liveResult
+                            )
+                            navController.popBackStack()
+                            Toast.makeText(context, "Guardando imagen...", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
+            }
+            composable(
+                CropGuardianScreens.HISTORY.name
+            ) {
+                HistoryScreen(
+                    records = records
+                )
             }
         }
     }
@@ -96,7 +150,7 @@ fun BottomNavigationBar(navController: NavController) {
     val items = listOf(
         CropGuardianScreens.CAMERA,
         CropGuardianScreens.IMPORT,
-        CropGuardianScreens.TOKED
+        CropGuardianScreens.HISTORY
     )
     NavigationBar {
         val currentBackStackEntry = navController.currentBackStackEntryAsState()
@@ -108,7 +162,7 @@ fun BottomNavigationBar(navController: NavController) {
                     when (screen) {
                         CropGuardianScreens.CAMERA -> Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
                         CropGuardianScreens.IMPORT -> Icon(Icons.Outlined.Image, contentDescription = null)
-                        CropGuardianScreens.TOKED -> Icon(Icons.Outlined.History, contentDescription = null)
+                        CropGuardianScreens.HISTORY -> Icon(Icons.Outlined.History, contentDescription = null)
                         else -> {
 
                         }
@@ -118,7 +172,7 @@ fun BottomNavigationBar(navController: NavController) {
                     when (screen) {
                         CropGuardianScreens.CAMERA -> Text("Cámara")
                         CropGuardianScreens.IMPORT -> Text("Galería")
-                        CropGuardianScreens.TOKED -> Text("Historial")
+                        CropGuardianScreens.HISTORY -> Text("Historial")
                         else -> {}
                     }
                 },

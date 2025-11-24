@@ -30,46 +30,66 @@ class QuestionDetailViewModel(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val questionId: String = savedStateHandle.get<String>("questionId")!!
+    private val questionId: String? = savedStateHandle.get<String>("questionId")
 
     private val _uiState = MutableStateFlow(QuestionDetailUiState())
     val uiState: StateFlow<QuestionDetailUiState> = _uiState.asStateFlow()
 
     init {
-        val questionFlow = forumRepository.getAllQuestions().map { questions ->
-            questions.firstOrNull { it.id == questionId }
-        }
-        val answersFlow = forumRepository.getAnswersForQuestion(questionId)
-
-        combine(questionFlow, answersFlow) { question, answers ->
-            QuestionDetailUiState(question = question, answers = answers, isLoading = false)
-        }
-            .catch { e ->
-                _uiState.update { it.copy(isLoading = false, errorMessage = "Error al cargar el detalle.") }
+        if (questionId == null) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    errorMessage = "ID de pregunta no válido"
+                )
             }
-            .onEach { state -> _uiState.value = state }
-            .launchIn(viewModelScope)
+        } else {
+            val questionFlow = forumRepository.getAllQuestions().map { questions ->
+                questions.firstOrNull { it.id == questionId }
+            }
+            val answersFlow = forumRepository.getAnswersForQuestion(questionId)
 
-        syncQuestionDetails()
+            combine(questionFlow, answersFlow) { question, answers ->
+                QuestionDetailUiState(question = question, answers = answers, isLoading = false)
+            }
+                .catch { e ->
+                    _uiState.update { it.copy(isLoading = false, errorMessage = "Error al cargar el detalle.") }
+                }
+                .onEach { state -> _uiState.value = state }
+                .launchIn(viewModelScope)
+
+            syncQuestionDetails()
+        }
     }
 
     fun postAnswer(content: String) {
+        if (questionId == null) {
+            _uiState.update { it.copy(errorMessage = "ID de pregunta no válido") }
+            return
+        }
+        
         viewModelScope.launch {
-            forumRepository.createAnswer(
-                questionId, content,
-                author = "Anonimo"
-            )
+            try {
+                forumRepository.createAnswer(
+                    questionId, content,
+                    author = "Anonimo"
+                )
+                // La sincronización se iniciará automáticamente desde el repositorio
+            } catch (e: Exception) {
+                _uiState.update { it.copy(errorMessage = "Error al publicar la respuesta") }
+            }
         }
     }
 
     fun syncQuestionDetails() {
+        if (questionId == null) return
+        
         viewModelScope.launch {
             _uiState.update { it.copy(isSyncing = true) }
             try {
                 forumRepository.syncForum() // A full sync also updates details
             } catch (e: Exception) {
-                // Specific error handling can be improved here
-                _uiState.update { it.copy(errorMessage = "Error de conexión.") }
+                _uiState.update { it.copy(errorMessage = "Error de conexión. No se pudo sincronizar.") }
             } finally {
                 _uiState.update { it.copy(isSyncing = false) }
             }

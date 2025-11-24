@@ -1,6 +1,11 @@
 package com.dev.jcctech.agroguardian.ui.screen.cropguardian
 
 import android.Manifest
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageFormat
+import android.graphics.Rect
+import android.graphics.YuvImage
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,18 +24,21 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
-import java.nio.ByteBuffer
 
 @OptIn(ExperimentalTime::class)
 @Composable
 fun CameraScreen(
+    liveResult: String,
     onFrameAnalyzed: (ByteArray) -> Unit,
     onCaptureClick: (Uri) -> Unit
 ) {
@@ -52,11 +60,8 @@ fun CameraScreen(
         launcher.launch(cameraPermission)
     }
 
-
     var flashEnabled by remember { mutableStateOf(false) }
     var useFrontCamera by remember { mutableStateOf(false) }
-    var liveResult by remember { mutableStateOf("Analizando...") }
-
     val previewView = remember { PreviewView(context) }
 
     val imageCapture = remember {
@@ -65,13 +70,18 @@ fun CameraScreen(
             .build()
     }
 
+    var frameCounter = 0
+
     val imageAnalysis = remember {
         ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .build().apply {
                 setAnalyzer(ContextCompat.getMainExecutor(context)) { imageProxy ->
-                    val bytes = imageProxyToByteArray(imageProxy)
-                    onFrameAnalyzed(bytes)
+                    frameCounter++
+                    if (frameCounter % 30 == 0) {
+                        val bitmap = imageProxyToBitmap(imageProxy)
+                        onFrameAnalyzed(bitmapToByteArray(bitmap))
+                    }
                     imageProxy.close()
                 }
             }
@@ -112,11 +122,15 @@ fun CameraScreen(
 
         Text(
             text = liveResult,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
-                .align(Alignment.TopCenter)
+                .fillMaxWidth()
                 .padding(16.dp)
+                .align(Alignment.TopCenter)
         )
 
         Surface(
@@ -180,9 +194,32 @@ fun CameraScreen(
         }
     }
 }
-private fun imageProxyToByteArray(image: ImageProxy): ByteArray {
-    val buffer: ByteBuffer = image.planes[0].buffer
-    val bytes = ByteArray(buffer.remaining())
-    buffer.get(bytes)
-    return bytes
+
+private fun imageProxyToBitmap(image: ImageProxy): Bitmap {
+    val yBuffer = image.planes[0].buffer
+    val uBuffer = image.planes[1].buffer
+    val vBuffer = image.planes[2].buffer
+
+    val ySize = yBuffer.remaining()
+    val uSize = uBuffer.remaining()
+    val vSize = vBuffer.remaining()
+
+    val nv21 = ByteArray(ySize + uSize + vSize)
+
+    yBuffer.get(nv21, 0, ySize)
+    vBuffer.get(nv21, ySize, vSize)
+    uBuffer.get(nv21, ySize + vSize, uSize)
+
+    val yuvImage = YuvImage(nv21, ImageFormat.NV21, image.width, image.height, null)
+    val out = ByteArrayOutputStream()
+    yuvImage.compressToJpeg(Rect(0, 0, image.width, image.height), 100, out)
+    val imageBytes = out.toByteArray()
+
+    return BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+}
+
+private fun bitmapToByteArray(bitmap: Bitmap): ByteArray {
+    val stream = ByteArrayOutputStream()
+    bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
+    return stream.toByteArray()
 }
