@@ -1,3 +1,3 @@
-[submodule "app/src/main/cpp/third_party/llama.cpp"]
-	path = app/src/main/cpp/third_party/llama.cpp
+[submodule "androidApp/app/src/main/cpp/third_party/llama.cpp"]
+	path = androidApp/app/src/main/cpp/third_party/llama.cpp
 	url = https://github.com/ggerganov/llama.cpp
