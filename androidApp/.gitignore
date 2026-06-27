@@ -1,15 +1,19 @@
+# Android / Gradle / Kotlin
+
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+.gradle/
 local.properties
+
+# Salidas de compilación
+/build/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE Android Studio
+.idea/
+.kotlin/
+
+# OS
+.DS_Store
